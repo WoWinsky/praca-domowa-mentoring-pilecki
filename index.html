@@ -34,27 +34,26 @@
       transition: background .1s;
     }
 
-    /* ---------- Sylwetki nurków w tle ---------- */
+    /* ---------- Cienie nurków w tle ---------- */
     .divers { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
     .figure {
-      position: absolute; right: 4vw; top: 50%; width: min(620px, 60vw);
+      position: absolute; right: 2vw; top: 50%; width: min(760px, 58vw);
       transform: translateY(-50%); opacity: 0; transition: opacity .3s linear;
-      filter: blur(.8px) drop-shadow(0 0 40px rgba(184, 212, 106, .25));
-      background: radial-gradient(ellipse 50% 45% at 55% 55%, rgba(120, 160, 90, .18), transparent 70%);
+      mix-blend-mode: screen;               /* czerń zdjęcia znika, zostaje tylko "światło" postaci */
+      -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 45%, transparent 100%);
+              mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 45%, transparent 100%);
     }
-    .figure .body { fill: #040a07; stroke: rgba(184, 212, 106, .45); stroke-width: 1.2; }
-    @media (max-width: 900px) { .figure { width: 90vw; right: -10vw; } .divers { opacity: .45; } }
-    .figure .steel { fill: #07110c; stroke: rgba(184, 212, 106, .12); }
-    .figure .hose { fill: none; stroke: #0a1811; stroke-width: 5; }
-    .figure .port { fill: rgba(184, 212, 106, .25); }
-    .figure.drift { animation: drift 9s ease-in-out infinite alternate; }
-    @keyframes drift { from { margin-top: -10px; margin-right: -20px; } to { margin-top: 12px; margin-right: 20px; } }
-    /* Iskra spawania: nieregularne błyski */
-    .spark { fill: #e9ffd0; filter: drop-shadow(0 0 12px #d8ff9a) drop-shadow(0 0 30px #b8d46a); animation: weld .9s steps(1) infinite; }
-    @keyframes weld { 0%{opacity:1} 15%{opacity:.2} 30%{opacity:.9} 45%{opacity:.1} 60%{opacity:1} 80%{opacity:.4} }
-    .bubble { fill: none; stroke: rgba(200, 220, 170, .5); animation: up 3s linear infinite; }
-    .b2 { animation-delay: 1s; } .b3 { animation-delay: 2s; }
-    @keyframes up { from { transform: translateY(20px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-90px); opacity: 0; } }
+    .figure img { display: block; width: 100%; height: auto; filter: brightness(.8); }
+    .figure.drift { animation: drift 10s ease-in-out infinite alternate; }
+    @keyframes drift { from { margin-top: -12px; margin-right: -15px; } to { margin-top: 12px; margin-right: 15px; } }
+    /* Migotanie łuku spawalniczego dokładnie w miejscu spawania na zdjęciu */
+    .spark {
+      position: absolute; left: 32%; top: 76%; width: 70px; height: 70px; transform: translate(-50%, -50%);
+      border-radius: 50%; background: radial-gradient(circle, rgba(235,255,210,.9), rgba(184,212,106,.35) 40%, transparent 70%);
+      animation: weld 1.1s steps(1) infinite;
+    }
+    @keyframes weld { 0%{opacity:1} 12%{opacity:.3} 25%{opacity:.9} 40%{opacity:.15} 55%{opacity:1} 70%{opacity:.5} 85%{opacity:.85} }
+    @media (max-width: 900px) { .figure { width: 100vw; right: -15vw; } .divers { opacity: .4; } }
 
     /* ---------- Komputer nurkowy (wskaźnik głębokości) ---------- */
     .computer {
@@ -135,60 +134,14 @@
 </head>
 <body>
   <canvas id="particles"></canvas>
-  <!-- Trzy sylwetki nurków w tle: przenikają się w miarę przewijania -->
+  <!-- Trzy prawdziwe zdjęcia nurków (domena publiczna), przerobione na ciemne, zielone cienie -->
   <div class="divers" aria-hidden="true">
-    <!-- 1. Nurek zawodowy w hełmie, spawa pod wodą -->
-    <svg class="figure" viewBox="0 0 400 320">
-      <path class="hose" d="M60 0 C 70 60, 110 60, 140 85"/>
-      <rect x="295" y="40" width="18" height="260" class="steel"/>
-      <g class="body">
-        <circle cx="165" cy="95" r="36"/>
-        <rect x="128" y="125" width="70" height="95" rx="18"/>
-        <rect x="132" y="210" width="26" height="85" rx="10"/>
-        <rect x="168" y="210" width="26" height="85" rx="10"/>
-        <rect x="126" y="285" width="36" height="16" rx="5"/>
-        <rect x="165" y="285" width="36" height="16" rx="5"/>
-        <path d="M190 140 L 245 165 L 252 155 L 196 128 Z"/>
-        <rect x="244" y="157" width="46" height="7" rx="3" transform="rotate(18 244 157)"/>
-        <rect x="112" y="130" width="22" height="60" rx="6"/>
-      </g>
-      <ellipse class="port" cx="188" cy="92" rx="10" ry="14"/>
-      <circle class="spark" cx="292" cy="174" r="7"/>
-    </svg>
-
-    <!-- 2. Nurek techniczny: twinset na plecach, stage'e pod pachami -->
-    <svg class="figure drift" viewBox="0 0 400 320">
-      <g class="body">
-        <path d="M70 165 L 20 140 L 25 175 Z M70 172 L 18 200 L 32 210 Z"/>
-        <rect x="65" y="150" width="190" height="42" rx="20"/>
-        <rect x="95" y="112" width="140" height="18" rx="9"/>
-        <rect x="95" y="132" width="140" height="18" rx="9"/>
-        <rect x="235" y="115" width="10" height="32" rx="3"/>
-        <circle cx="275" cy="160" r="22"/>
-        <rect x="110" y="196" width="130" height="12" rx="6"/>
-        <rect x="120" y="212" width="120" height="12" rx="6"/>
-        <path d="M240 175 L 305 190 L 300 198 L 236 186 Z"/>
-      </g>
-      <rect class="port" x="285" y="150" width="14" height="12" rx="3"/>
-      <circle class="bubble" cx="300" cy="120" r="4"/>
-      <circle class="bubble b2" cx="306" cy="100" r="3"/>
-      <circle class="bubble b3" cx="298" cy="80" r="5"/>
-    </svg>
-
-    <!-- 3. Nurek wojskowy: rebreather (bez bąbelków), kompas w dłoniach -->
-    <svg class="figure drift" viewBox="0 0 400 320">
-      <g class="body">
-        <path d="M80 170 L 25 150 L 30 182 Z M80 176 L 28 205 L 40 214 Z"/>
-        <rect x="75" y="155" width="180" height="38" rx="18"/>
-        <rect x="150" y="186" width="70" height="30" rx="8"/>
-        <rect x="120" y="138" width="90" height="16" rx="8"/>
-        <circle cx="272" cy="165" r="21"/>
-        <path d="M245 180 L 318 186 L 318 196 L 243 192 Z"/>
-        <rect x="312" y="178" width="26" height="20" rx="3"/>
-      </g>
-      <circle class="port" cx="325" cy="188" r="5"/>
-      <path class="hose" d="M215 196 C 240 215, 268 200, 270 182"/>
-    </svg>
+    <div class="figure weld">
+      <img src="img/spawacz.jpg" alt="">
+      <span class="spark"></span>
+    </div>
+    <div class="figure drift"><img src="img/techniczny.jpg" alt=""></div>
+    <div class="figure drift"><img src="img/wojskowy.jpg" alt=""></div>
   </div>
 
   <div class="torch" id="torch"></div>
@@ -263,6 +216,7 @@
   <footer>
     <span>WOWKA — NUREK ZAWODOWY</span>
     <span>Praca domowa • Mentoring • 2026</span>
+    <span>Zdjęcia w tle: U.S. Navy, NOAA (domena publiczna), Wikimedia Commons</span>
   </footer>
 
   <script>
