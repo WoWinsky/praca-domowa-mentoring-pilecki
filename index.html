@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nurek zawodowy i instruktor nurkowania</title>
+  <meta name="description" content="Strona o mnie: nurek zawodowy i instruktor nurkowania z 11-letnim doświadczeniem.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #e6f7ff;
+      /* Im niżej przewijasz, tym "głębiej" – kolor ciemnieje */
+      background: linear-gradient(180deg, #1fa2d6 0%, #0b6e99 25%, #064a6e 50%, #03253d 75%, #010d18 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Bąbelki powietrza ---------- */
+    .bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .bubble {
+      position: absolute; bottom: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(255,255,255,.15) 60%);
+      border: 1px solid rgba(255,255,255,.4);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translate(0, 0); opacity: 0; }
+      10%  { opacity: .8; }
+      50%  { transform: translate(20px, -55vh); }
+      100% { transform: translate(-10px, -110vh); opacity: 0; }
+    }
+
+    /* ---------- Nagłówek z falami ---------- */
+    header {
+      position: relative; height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; padding: 20px; z-index: 1;
+    }
+    /* Promienie światła wpadające do wody */
+    header::before {
+      content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(100deg, rgba(255,255,255,.07) 0 40px, transparent 40px 120px);
+      animation: rays 8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes rays { from { transform: translateX(-40px); opacity: .6; } to { transform: translateX(40px); opacity: 1; } }
+
+    .waves { position: absolute; top: 0; left: 0; width: 200%; height: 90px; }
+    .waves svg { width: 100%; height: 100%; }
+    .wave1 { animation: wave 10s linear infinite; }
+    .wave2 { animation: wave 16s linear infinite reverse; opacity: .5; }
+    @keyframes wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); letter-spacing: 2px; text-shadow: 0 4px 20px rgba(0,0,0,.4); }
+    .subtitle { font-size: clamp(1rem, 2.5vw, 1.5rem); margin-top: 12px; opacity: .9; }
+    .diver { font-size: 5rem; animation: float 4s ease-in-out infinite; margin-bottom: 10px; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-18px) rotate(5deg); } }
+    .scroll-hint { position: absolute; bottom: 30px; font-size: .9rem; opacity: .8; animation: float 2.5s ease-in-out infinite; }
+
+    /* ---------- Głębokościomierz ---------- */
+    .depth {
+      position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+      background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.3);
+      padding: 10px 14px; border-radius: 12px; font-weight: bold; z-index: 5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Sekcje ---------- */
+    section { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 90px 20px; }
+    h2 { font-size: 2rem; margin-bottom: 24px; }
+    h2 span { opacity: .6; font-size: 1rem; display: block; letter-spacing: 3px; }
+    p { line-height: 1.7; font-size: 1.1rem; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .card {
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+      backdrop-filter: blur(6px); border-radius: 18px; padding: 24px;
+      transition: transform .3s, background .3s;
+    }
+    .card:hover { transform: translateY(-8px); background: rgba(255,255,255,.15); }
+    .card .icon { font-size: 2.5rem; }
+    .card h3 { margin: 10px 0 8px; }
+
+    .stats { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 30px; }
+    .stat { text-align: center; min-width: 140px; }
+    .stat strong { display: block; font-size: 3rem; color: #7fe3ff; }
+
+    /* Elementy pojawiają się płynnie przy przewijaniu */
+    .reveal { opacity: 0; transform: translateY(40px); transition: all .9s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ---------- Ryby ---------- */
+    .fish { position: absolute; font-size: 2.5rem; animation: swim linear infinite; pointer-events: none; z-index: 0; }
+    @keyframes swim { from { left: -10%; } to { left: 110%; } }
+    .fish.left { animation-name: swimLeft; }
+    @keyframes swimLeft { from { left: 110%; } to { left: -10%; } }
+
+    footer { position: relative; z-index: 1; text-align: center; padding: 60px 20px 40px; opacity: .7; }
+    .seabed { font-size: 2.2rem; letter-spacing: 12px; margin-bottom: 16px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bubbles" id="bubbles"></div>
+  <div class="depth" id="depth">0 m</div>
+
+  <header>
+    <div class="waves">
+      <svg viewBox="0 0 2880 90" preserveAspectRatio="none">
+        <path class="wave2" fill="#ffffff" d="M0 40 Q 180 80 360 40 T 720 40 T 1080 40 T 1440 40 T 1800 40 T 2160 40 T 2520 40 T 2880 40 V0 H0Z"/>
+        <path class="wave1" fill="#9be7ff" opacity=".6" d="M0 30 Q 180 0 360 30 T 720 30 T 1080 30 T 1440 30 T 1800 30 T 2160 30 T 2520 30 T 2880 30 V0 H0Z"/>
+      </svg>
+    </div>
+    <div class="diver">🤿</div>
+    <h1>Nurek zawodowy</h1>
+    <p class="subtitle">Instruktor nurkowania • 11 lat pod wodą</p>
+    <p class="scroll-hint">⬇ Zanurz się</p>
+  </header>
+
+  <section class="reveal">
+    <h2><span>-10 m</span>O mnie</h2>
+    <p>
+      Woda to moje miejsce pracy i moja pasja. Od 11 lat nurkuję zawodowo:
+      szkolę nowych nurków, wykonuję prace podwodne i pokazuję ludziom,
+      jak wygląda świat pod powierzchnią. Dla mnie każde zejście pod wodę
+      to połączenie spokoju, precyzji i odpowiedzialności.
+    </p>
+    <div class="stats">
+      <div class="stat"><strong data-count="11">0</strong>lat doświadczenia</div>
+      <div class="stat"><strong data-count="3">0</strong>rodzaje uprawnień</div>
+      <div class="stat"><strong data-count="1000">0</strong>+ zanurzeń</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2><span>-30 m</span>Uprawnienia</h2>
+    <div class="cards">
+      <div class="card"><div class="icon">🐠</div><h3>Cywilne</h3><p>Instruktor nurkowania rekreacyjnego: od pierwszego zanurzenia po kursy zaawansowane.</p></div>
+      <div class="card"><div class="icon">⚓</div><h3>Wojskowe</h3><p>Szkolenie i uprawnienia nurkowe zdobyte w strukturach wojskowych.</p></div>
+      <div class="card"><div class="icon">🔧</div><h3>Zawodowe</h3><p>Uprawnienia do wykonywania prac podwodnych: inspekcje, montaże, prace techniczne.</p></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2><span>-60 m</span>Czym się zajmuję</h2>
+    <div class="cards">
+      <div class="card"><div class="icon">🎓</div><h3>Szkolenia</h3><p>Uczę bezpiecznego nurkowania, krok po kroku, w basenie i na wodach otwartych.</p></div>
+      <div class="card"><div class="icon">🛠️</div><h3>Prace podwodne</h3><p>Zadania techniczne tam, gdzie zwykły człowiek nie sięga.</p></div>
+      <div class="card"><div class="icon">🌊</div><h3>Pasja</h3><p>Rafy, wraki i głębiny. Każde nurkowanie to nowa historia.</p></div>
+    </div>
+  </section>
+
+  <footer class="reveal">
+    <div class="seabed">🪸🐚🦀🪨🐙🪸</div>
+    <p>Dotarłeś na dno. Dziękuję za wspólne nurkowanie!</p>
+    <p>Praca domowa – mentoring • 2026</p>
+  </footer>
+
+  <script>
+    // 1. Tworzymy bąbelki o losowej wielkości, pozycji i prędkości
+    const box = document.getElementById('bubbles');
+    for (let i = 0; i < 30; i++) {
+      const b = document.createElement('div');
+      const size = 6 + Math.random() * 24;
+      b.className = 'bubble';
+      b.style.width = b.style.height = size + 'px';
+      b.style.left = Math.random() * 100 + '%';
+      b.style.animationDuration = 6 + Math.random() * 10 + 's';
+      b.style.animationDelay = Math.random() * 10 + 's';
+      box.appendChild(b);
+    }
+
+    // 2. Ryby pływające w różnych miejscach strony
+    const fishes = ['🐟', '🐠', '🐡', '🦈', '🐢', '🐋'];
+    fishes.forEach((f, i) => {
+      const el = document.createElement('div');
+      el.className = 'fish' + (i % 2 ? ' left' : '');
+      el.textContent = f;
+      el.style.top = (15 + i * 15) + '%';
+      el.style.animationDuration = 14 + Math.random() * 12 + 's';
+      el.style.animationDelay = -Math.random() * 20 + 's';
+      if (!(i % 2)) el.style.transform = 'scaleX(-1)'; // ryba patrzy w stronę, w którą płynie
+      document.body.appendChild(el);
+    });
+
+    // 3. Głębokościomierz: im dalej przewiniesz, tym głębiej
+    const depth = document.getElementById('depth');
+    window.addEventListener('scroll', () => {
+      const max = document.body.scrollHeight - innerHeight;
+      depth.textContent = Math.round(scrollY / max * 100) + ' m';
+    });
+
+    // 4. Sekcje pojawiają się, gdy wpłyną na ekran, a liczniki odliczają
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('visible');
+        e.target.querySelectorAll('[data-count]').forEach(n => {
+          const end = +n.dataset.count; let cur = 0;
+          const step = Math.ceil(end / 60);
+          const t = setInterval(() => {
+            cur = Math.min(cur + step, end);
+            n.textContent = cur;
+            if (cur === end) clearInterval(t);
+          }, 25);
+          n.removeAttribute('data-count');
+        });
+      });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
